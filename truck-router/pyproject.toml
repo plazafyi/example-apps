@@ -1,0 +1,6 @@
+[project]
+name = "truck-router"
+version = "0.1.0"
+description = "Plan truck routes and scan corridors for low bridges, weight restrictions, and truck stops using the Plaza API."
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27"]

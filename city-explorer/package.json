@@ -1,0 +1,12 @@
+{
+  "name": "city-explorer",
+  "version": "1.0.0",
+  "description": "Express dashboard that queries Plaza API for city statistics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

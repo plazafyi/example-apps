@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate Commute Comparator</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f9fa; color: #1a1a1a; min-height: 100vh; }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { color: #666; font-size: 14px; margin-bottom: 28px; }
+
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+    input[type="text"] {
+      width: 100%; padding: 9px 12px; border: 1px solid #d0d0d0; border-radius: 6px;
+      font-size: 14px; font-family: inherit; transition: border-color 0.15s;
+    }
+    input[type="text"]:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.12); }
+
+    .neighborhood-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .neighborhood-row input { flex: 1; }
+    .btn-remove {
+      width: 32px; height: 32px; border: none; background: #fee2e2; color: #dc2626;
+      border-radius: 6px; cursor: pointer; font-size: 16px; line-height: 1; flex-shrink: 0;
+    }
+    .btn-remove:hover { background: #fecaca; }
+
+    .btn-add {
+      border: 1px dashed #d0d0d0; background: none; padding: 8px 14px; border-radius: 6px;
+      cursor: pointer; font-size: 13px; color: #666; transition: all 0.15s;
+    }
+    .btn-add:hover { border-color: #3b82f6; color: #3b82f6; }
+
+    .btn-compare {
+      display: block; width: 100%; padding: 11px; border: none; border-radius: 6px;
+      font-size: 15px; font-weight: 600; cursor: pointer; background: #3b82f6; color: #fff;
+      margin-top: 16px; transition: background 0.15s;
+    }
+    .btn-compare:hover { background: #2563eb; }
+    .btn-compare:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    .error { padding: 10px 14px; background: #fef2f2; color: #b91c1c; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+
+    /* Results table */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 10px 12px; background: #f8f9fa; border-bottom: 2px solid #e5e7eb; font-weight: 600; font-size: 12px; text-transform: uppercase; color: #666; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
+    tr:hover td { background: #f8fbff; }
+
+    .time-green { color: #16a34a; font-weight: 600; }
+    .time-yellow { color: #ca8a04; font-weight: 600; }
+    .time-red { color: #dc2626; font-weight: 600; }
+
+    .check { color: #16a34a; font-size: 16px; }
+    .cross { color: #dc2626; font-size: 16px; }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .summary-item { background: #f0f7ff; padding: 12px 16px; border-radius: 8px; }
+    .summary-label { font-size: 11px; color: #666; text-transform: uppercase; margin-bottom: 2px; }
+    .summary-value { font-size: 16px; font-weight: 700; color: #1e40af; }
+
+    .loading { text-align: center; padding: 32px; color: #666; }
+    .spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid #e0e0e0; border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="container">
+    <h1>Real Estate Commute Comparator</h1>
+    <p class="subtitle">Compare commute times from different neighborhoods to your workplace.</p>
+
+    <div class="card">
+      <h2>Workplace</h2>
+      <label>Work address</label>
+      <input type="text" v-model="workAddress" placeholder="e.g. 350 5th Ave, New York, NY" @keydown.enter="compare">
+    </div>
+
+    <div class="card">
+      <h2>Neighborhoods</h2>
+      <div v-for="(hood, i) in neighborhoods" :key="i" class="neighborhood-row">
+        <input type="text" v-model="neighborhoods[i]" :placeholder="'Neighborhood ' + (i + 1)" @keydown.enter="compare">
+        <button class="btn-remove" @click="removeNeighborhood(i)" v-if="neighborhoods.length > 1">&times;</button>
+      </div>
+      <button class="btn-add" @click="addNeighborhood">+ Add neighborhood</button>
+      <button class="btn-compare" @click="compare" :disabled="loading">
+        {{ loading ? 'Comparing...' : 'Compare Commutes' }}
+      </button>
+    </div>
+
+    <div v-if="error" class="error">{{ error }}</div>
+
+    <div v-if="loading" class="loading">
+      <div class="spinner"></div>
+      <p style="margin-top: 10px">Calculating commute times...</p>
+    </div>
+
+    <template v-if="results && !loading">
+      <div class="card">
+        <h2>Summary</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">Fastest Commute</div>
+            <div class="summary-value">{{ fastest }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Slowest Commute</div>
+            <div class="summary-value">{{ slowest }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Bikeable (&lt;30 min)</div>
+            <div class="summary-value">{{ bikeableCount }} of {{ results.neighborhoods.length }}</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Within 30-min Drive</div>
+            <div class="summary-value">{{ withinIsoCount }} of {{ results.neighborhoods.length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Comparison</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Neighborhood</th>
+              <th>Drive Time</th>
+              <th>Drive Dist</th>
+              <th>Bike Time</th>
+              <th>Within 30 min</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="n in results.neighborhoods" :key="n.name">
+              <td>{{ n.name }}</td>
+              <td :class="durationClass(n.drive_duration_s)">{{ formatDuration(n.drive_duration_s) }}</td>
+              <td>{{ formatDistance(n.drive_distance_m) }}</td>
+              <td>{{ formatDuration(n.cycle_duration_s) }}</td>
+              <td><span :class="n.within_isochrone ? 'check' : 'cross'">{{ n.within_isochrone ? '\u2713' : '\u2717' }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    const workAddress = ref('');
+    const neighborhoods = ref(['', '']);
+    const loading = ref(false);
+    const error = ref('');
+    const results = ref(null);
+
+    function addNeighborhood() {
+      neighborhoods.value.push('');
+    }
+
+    function removeNeighborhood(i) {
+      neighborhoods.value.splice(i, 1);
+    }
+
+    function formatDuration(seconds) {
+      if (!seconds) return '-';
+      const h = Math.floor(seconds / 3600);
+      const m = Math.round((seconds % 3600) / 60);
+      if (h > 0) return h + 'h ' + m + 'm';
+      return m + 'm';
+    }
+
+    function formatDistance(meters) {
+      if (!meters) return '-';
+      return (meters / 1000).toFixed(1) + ' km';
+    }
+
+    function durationClass(seconds) {
+      if (!seconds) return '';
+      const min = seconds / 60;
+      if (min < 15) return 'time-green';
+      if (min <= 30) return 'time-yellow';
+      return 'time-red';
+    }
+
+    const fastest = computed(() => {
+      if (!results.value || !results.value.neighborhoods.length) return '-';
+      const n = results.value.neighborhoods[0];
+      return n.name + ' (' + formatDuration(n.drive_duration_s) + ')';
+    });
+
+    const slowest = computed(() => {
+      if (!results.value || !results.value.neighborhoods.length) return '-';
+      const arr = results.value.neighborhoods;
+      const n = arr[arr.length - 1];
+      return n.name + ' (' + formatDuration(n.drive_duration_s) + ')';
+    });
+
+    const bikeableCount = computed(() => {
+      if (!results.value) return 0;
+      return results.value.neighborhoods.filter(n => n.cycle_duration_s > 0 && n.cycle_duration_s <= 1800).length;
+    });
+
+    const withinIsoCount = computed(() => {
+      if (!results.value) return 0;
+      return results.value.neighborhoods.filter(n => n.within_isochrone).length;
+    });
+
+    async function compare() {
+      const hoods = neighborhoods.value.filter(n => n.trim());
+      if (!workAddress.value.trim()) {
+        error.value = 'Please enter a work address.';
+        return;
+      }
+      if (hoods.length < 1) {
+        error.value = 'Please enter at least one neighborhood.';
+        return;
+      }
+
+      loading.value = true;
+      error.value = '';
+      results.value = null;
+
+      try {
+        const resp = await fetch('/api/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ work_address: workAddress.value, neighborhoods: hoods })
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || 'Request failed');
+        }
+        results.value = await resp.json();
+      } catch (e) {
+        error.value = e.message;
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    return {
+      workAddress, neighborhoods, loading, error, results,
+      addNeighborhood, removeNeighborhood, compare,
+      formatDuration, formatDistance, durationClass,
+      fastest, slowest, bikeableCount, withinIsoCount
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

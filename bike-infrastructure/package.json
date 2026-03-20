@@ -1,0 +1,13 @@
+{
+  "name": "bike-infrastructure",
+  "version": "1.0.0",
+  "description": "Audit bike-friendliness of a neighborhood using the Plaza API",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "walkability-score",
+  "version": "1.0.0",
+  "description": "Calculate a walkability score (0-100) for any address using the Plaza API",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

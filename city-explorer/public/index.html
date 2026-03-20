@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Explorer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: white;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .header p { opacity: 0.8; font-size: 1rem; }
+
+    .search-bar {
+      display: flex;
+      gap: 0.75rem;
+      max-width: 500px;
+      margin: 1.5rem auto 0;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-bar button {
+      padding: 0.75rem 1.5rem;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-bar button:hover { background: #2563eb; }
+    .search-bar button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      display: none;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+
+    .amenity-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .amenity-row:last-child { border-bottom: none; }
+
+    .amenity-label {
+      width: 160px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .amenity-bar-bg {
+      flex: 1;
+      height: 24px;
+      background: #f1f5f9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .amenity-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 4px;
+      min-width: 2px;
+      transition: width 0.5s ease;
+    }
+
+    .amenity-count {
+      width: 50px;
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .landmark-list { list-style: none; }
+
+    .landmark-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .landmark-item:last-child { border-bottom: none; }
+
+    .landmark-name { font-weight: 500; }
+
+    .landmark-type {
+      font-size: 0.8rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: capitalize;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0.75rem;
+      background: #f8fafc;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .shop-type { text-transform: capitalize; }
+    .shop-count { font-weight: 600; color: #3b82f6; }
+
+    #results { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>City Explorer</h1>
+    <p>Discover amenities, landmarks, and shops in any city</p>
+    <div class="search-bar">
+      <input type="text" id="cityInput" placeholder="Enter a city name..." value="Portland">
+      <button id="exploreBtn">Explore</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Exploring city data...</p>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div id="results">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card" id="amenityCard">
+        <h2>Amenities</h2>
+        <div id="amenityList"></div>
+      </div>
+      <div class="card" id="landmarkCard">
+        <h2>Landmarks</h2>
+        <ul class="landmark-list" id="landmarkList"></ul>
+      </div>
+      <div class="card" id="shopCard">
+        <h2>Shops</h2>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cityInput = document.getElementById("cityInput");
+    const exploreBtn = document.getElementById("exploreBtn");
+    const loading = document.getElementById("loading");
+    const error = document.getElementById("error");
+    const results = document.getElementById("results");
+
+    exploreBtn.addEventListener("click", explore);
+    cityInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") explore();
+    });
+
+    async function explore() {
+      const name = cityInput.value.trim();
+      if (!name) return;
+
+      loading.style.display = "block";
+      results.style.display = "none";
+      error.style.display = "none";
+      exploreBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/city?name=" + encodeURIComponent(name));
+        if (!res.ok) {
+          const body = await res.json();
+          throw new Error(body.error || "Request failed");
+        }
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        error.textContent = err.message;
+        error.style.display = "block";
+      } finally {
+        loading.style.display = "none";
+        exploreBtn.disabled = false;
+      }
+    }
+
+    function render(data) {
+      const totalAmenities = data.amenities.reduce((s, a) => s + a.count, 0);
+
+      // Stat cards
+      const statsGrid = document.getElementById("statsGrid");
+      statsGrid.innerHTML = "";
+      const stats = [
+        { label: "Total Amenities", value: totalAmenities.toLocaleString() },
+        { label: "Landmarks", value: data.landmarks.length.toLocaleString() },
+        { label: "Shops", value: data.shops.total.toLocaleString() },
+      ];
+      for (const s of stats) {
+        const card = document.createElement("div");
+        card.className = "stat-card";
+        const labelEl = document.createElement("div");
+        labelEl.className = "label";
+        labelEl.textContent = s.label;
+        const valueEl = document.createElement("div");
+        valueEl.className = "value";
+        valueEl.textContent = s.value;
+        card.appendChild(labelEl);
+        card.appendChild(valueEl);
+        statsGrid.appendChild(card);
+      }
+
+      // Amenities
+      const amenityList = document.getElementById("amenityList");
+      amenityList.innerHTML = "";
+      const maxCount = Math.max(...data.amenities.map((a) => a.count), 1);
+      for (const a of data.amenities) {
+        const row = document.createElement("div");
+        row.className = "amenity-row";
+
+        const label = document.createElement("div");
+        label.className = "amenity-label";
+        label.textContent = a.label;
+
+        const barBg = document.createElement("div");
+        barBg.className = "amenity-bar-bg";
+        const bar = document.createElement("div");
+        bar.className = "amenity-bar";
+        bar.style.width = ((a.count / maxCount) * 100) + "%";
+        barBg.appendChild(bar);
+
+        const count = document.createElement("div");
+        count.className = "amenity-count";
+        count.textContent = a.count;
+
+        row.appendChild(label);
+        row.appendChild(barBg);
+        row.appendChild(count);
+        amenityList.appendChild(row);
+      }
+
+      // Landmarks
+      const landmarkList = document.getElementById("landmarkList");
+      landmarkList.innerHTML = "";
+      if (data.landmarks.length === 0) {
+        const li = document.createElement("li");
+        li.className = "landmark-item";
+        const span = document.createElement("span");
+        span.className = "landmark-name";
+        span.textContent = "No landmarks found nearby";
+        li.appendChild(span);
+        landmarkList.appendChild(li);
+      } else {
+        for (const l of data.landmarks) {
+          const li = document.createElement("li");
+          li.className = "landmark-item";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "landmark-name";
+          nameSpan.textContent = l.name;
+          const typeSpan = document.createElement("span");
+          typeSpan.className = "landmark-type";
+          typeSpan.textContent = l.type;
+          li.appendChild(nameSpan);
+          li.appendChild(typeSpan);
+          landmarkList.appendChild(li);
+        }
+      }
+
+      // Shops
+      const shopGrid = document.getElementById("shopGrid");
+      shopGrid.innerHTML = "";
+      if (data.shops.breakdown.length === 0) {
+        const item = document.createElement("div");
+        item.className = "shop-item";
+        const span = document.createElement("span");
+        span.textContent = "No shops found nearby";
+        item.appendChild(span);
+        shopGrid.appendChild(item);
+      } else {
+        for (const s of data.shops.breakdown) {
+          const item = document.createElement("div");
+          item.className = "shop-item";
+          const typeSpan = document.createElement("span");
+          typeSpan.className = "shop-type";
+          typeSpan.textContent = s.type.replace(/_/g, " ");
+          const countSpan = document.createElement("span");
+          countSpan.className = "shop-count";
+          countSpan.textContent = s.count;
+          item.appendChild(typeSpan);
+          item.appendChild(countSpan);
+          shopGrid.appendChild(item);
+        }
+      }
+
+      results.style.display = "block";
+    }
+  </script>
+</body>
+</html>

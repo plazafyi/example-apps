@@ -25,7 +25,12 @@ const CATEGORIES: CategoryDefinition[] = [
   {
     name: "Grocery",
     weight: 20,
-    tags: ["shop=supermarket", "shop=convenience", "shop=grocery", "shop=greengrocer"],
+    tags: [
+      "shop=supermarket",
+      "shop=convenience",
+      "shop=grocery",
+      "shop=greengrocer",
+    ],
   },
   {
     name: "Transit",
@@ -41,17 +46,32 @@ const CATEGORIES: CategoryDefinition[] = [
   {
     name: "Dining",
     weight: 15,
-    tags: ["amenity=restaurant", "amenity=cafe", "amenity=fast_food", "amenity=bar"],
+    tags: [
+      "amenity=restaurant",
+      "amenity=cafe",
+      "amenity=fast_food",
+      "amenity=bar",
+    ],
   },
   {
     name: "Parks",
     weight: 15,
-    tags: ["leisure=park", "leisure=playground", "leisure=garden", "leisure=nature_reserve"],
+    tags: [
+      "leisure=park",
+      "leisure=playground",
+      "leisure=garden",
+      "leisure=nature_reserve",
+    ],
   },
   {
     name: "Schools",
     weight: 15,
-    tags: ["amenity=school", "amenity=kindergarten", "amenity=library", "amenity=college"],
+    tags: [
+      "amenity=school",
+      "amenity=kindergarten",
+      "amenity=library",
+      "amenity=college",
+    ],
   },
   {
     name: "Errands",
@@ -71,7 +91,7 @@ function haversineDistance(
   lat1: number,
   lng1: number,
   lat2: number,
-  lng2: number
+  lng2: number,
 ): number {
   const R = 6371000; // Earth radius in meters
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -93,11 +113,7 @@ function classifyZone(distance: number): DistanceZone | null {
   return null;
 }
 
-function buildOverpassQuery(
-  lat: number,
-  lng: number,
-  tags: string[]
-): string {
+function buildOverpassQuery(lat: number, lng: number, tags: string[]): string {
   const radius = ZONE_RADII.far;
   const unions = tags
     .map((tag) => {
@@ -133,7 +149,7 @@ function getRating(score: number): string {
 }
 
 export async function calculateWalkability(
-  address: string
+  address: string,
 ): Promise<WalkabilityReport> {
   // Geocode the address
   const location = await geocode(address);
@@ -149,7 +165,7 @@ export async function calculateWalkability(
       } catch {
         return { category: cat, features: [] as GeoJSONFeature[] };
       }
-    })
+    }),
   );
 
   // Score each category
@@ -185,11 +201,11 @@ export async function calculateWalkability(
         weightedScore,
         counts,
       };
-    }
+    },
   );
 
   const totalScore = Math.round(
-    categoryScores.reduce((sum, c) => sum + c.weightedScore, 0)
+    categoryScores.reduce((sum, c) => sum + c.weightedScore, 0),
   );
 
   return {

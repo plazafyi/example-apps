@@ -99,14 +99,16 @@ async def plan_trip(req: PlanRequest) -> PlanResponse:
             except Exception:
                 pois = []  # Non-critical, continue without POIs
 
-        legs.append(LegResult(
-            origin=origin["input_name"],
-            destination=dest["input_name"],
-            distance_km=round(dist_km, 1),
-            duration_hr=round(dur_hr, 2),
-            route_geometry=rt["geometry"] or {},
-            pois=pois,
-        ))
+        legs.append(
+            LegResult(
+                origin=origin["input_name"],
+                destination=dest["input_name"],
+                distance_km=round(dist_km, 1),
+                duration_hr=round(dur_hr, 2),
+                route_geometry=rt["geometry"] or {},
+                pois=pois,
+            )
+        )
 
     return PlanResponse(
         ordered_cities=[g["input_name"] for g in ordered],

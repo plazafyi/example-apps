@@ -4,7 +4,9 @@ from parser import parse_height, parse_weight, meters_to_display
 import plaza
 
 
-def bbox_from_route(route_feature: dict, buffer_km: float = 5.0) -> tuple[float, float, float, float]:
+def bbox_from_route(
+    route_feature: dict, buffer_km: float = 5.0
+) -> tuple[float, float, float, float]:
     """Build a bounding box around route coordinates with a buffer.
 
     Returns (south, west, north, east) for Overpass QL bbox format.
@@ -44,7 +46,9 @@ def _bbox_str(bbox: tuple[float, float, float, float]) -> str:
     return f"{bbox[0]:.6f},{bbox[1]:.6f},{bbox[2]:.6f},{bbox[3]:.6f}"
 
 
-def scan_low_bridges(bbox: tuple[float, float, float, float], truck_height: float) -> list[dict]:
+def scan_low_bridges(
+    bbox: tuple[float, float, float, float], truck_height: float
+) -> list[dict]:
     """Find bridges with height restrictions below the truck height."""
     bb = _bbox_str(bbox)
     query = f'way["maxheight"]({bb}); node["maxheight"]({bb});'
@@ -60,14 +64,16 @@ def scan_low_bridges(bbox: tuple[float, float, float, float], truck_height: floa
         if height is not None and height < truck_height:
             name = tags.get("name", "Unnamed")
             coords = _feature_coords(f)
-            hazards.append({
-                "name": name,
-                "height_m": height,
-                "height_display": meters_to_display(height),
-                "raw_tag": raw,
-                "lat": coords[1] if coords else None,
-                "lng": coords[0] if coords else None,
-            })
+            hazards.append(
+                {
+                    "name": name,
+                    "height_m": height,
+                    "height_display": meters_to_display(height),
+                    "raw_tag": raw,
+                    "lat": coords[1] if coords else None,
+                    "lng": coords[0] if coords else None,
+                }
+            )
 
     hazards.sort(key=lambda h: h["height_m"])
     return hazards
@@ -89,14 +95,16 @@ def scan_weight_limits(bbox: tuple[float, float, float, float]) -> list[dict]:
         if weight is not None:
             name = tags.get("name", tags.get("ref", "Unnamed road"))
             coords = _feature_coords(f)
-            restrictions.append({
-                "name": name,
-                "weight_t": weight,
-                "weight_display": f"{weight:.1f}t",
-                "raw_tag": raw,
-                "lat": coords[1] if coords else None,
-                "lng": coords[0] if coords else None,
-            })
+            restrictions.append(
+                {
+                    "name": name,
+                    "weight_t": weight,
+                    "weight_display": f"{weight:.1f}t",
+                    "raw_tag": raw,
+                    "lat": coords[1] if coords else None,
+                    "lng": coords[0] if coords else None,
+                }
+            )
 
     restrictions.sort(key=lambda r: r["weight_t"])
     return restrictions
@@ -128,13 +136,15 @@ def scan_truck_stops(bbox: tuple[float, float, float, float]) -> list[dict]:
         if tags.get("parking") == "yes" or tags.get("hgv:parking") == "yes":
             amenities.append("parking")
 
-        stops.append({
-            "name": name,
-            "brand": brand,
-            "amenities": amenities,
-            "lat": coords[1] if coords else None,
-            "lng": coords[0] if coords else None,
-        })
+        stops.append(
+            {
+                "name": name,
+                "brand": brand,
+                "amenities": amenities,
+                "lat": coords[1] if coords else None,
+                "lng": coords[0] if coords else None,
+            }
+        )
 
     return stops
 

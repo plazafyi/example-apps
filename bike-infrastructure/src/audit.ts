@@ -20,16 +20,15 @@ function around(lat: number, lng: number): string {
   return `around:${RADIUS},${lat},${lng}`;
 }
 
-async function queryBikeLanes(
-  lat: number,
-  lng: number
-): Promise<BikeLaneInfo> {
+async function queryBikeLanes(lat: number, lng: number): Promise<BikeLaneInfo> {
   const a = around(lat, lng);
-  const query = buildAroundQuery([
-    `way["highway"="cycleway"](${a})`,
-    `way["cycleway"~"lane|track|shared_lane"](${a})`,
-    `way["bicycle"="designated"](${a})`,
-  ].join(";"));
+  const query = buildAroundQuery(
+    [
+      `way["highway"="cycleway"](${a})`,
+      `way["cycleway"~"lane|track|shared_lane"](${a})`,
+      `way["bicycle"="designated"](${a})`,
+    ].join(";"),
+  );
 
   const result = await overpassQuery(query);
   const features = result.features || [];
@@ -52,11 +51,11 @@ async function queryBikeLanes(
 
 async function queryBikeParking(
   lat: number,
-  lng: number
+  lng: number,
 ): Promise<BikeParkingInfo> {
   const a = around(lat, lng);
   const query = buildAroundQuery(
-    `node["amenity"="bicycle_parking"](${a});way["amenity"="bicycle_parking"](${a})`
+    `node["amenity"="bicycle_parking"](${a});way["amenity"="bicycle_parking"](${a})`,
   );
 
   const result = await overpassQuery(query);
@@ -71,10 +70,7 @@ async function queryBikeParking(
       const parsed = parseInt(String(cap), 10);
       if (!isNaN(parsed)) totalCapacity += parsed;
     }
-    if (
-      f.properties.covered === "yes" ||
-      f.properties.shelter === "yes"
-    ) {
+    if (f.properties.covered === "yes" || f.properties.shelter === "yes") {
       coveredCount++;
     }
   }
@@ -82,13 +78,10 @@ async function queryBikeParking(
   return { count: features.length, totalCapacity, coveredCount };
 }
 
-async function queryRepair(
-  lat: number,
-  lng: number
-): Promise<RepairInfo> {
+async function queryRepair(lat: number, lng: number): Promise<RepairInfo> {
   const a = around(lat, lng);
   const query = buildAroundQuery(
-    `node["amenity"="bicycle_repair_station"](${a});node["shop"="bicycle"](${a});way["shop"="bicycle"](${a})`
+    `node["amenity"="bicycle_repair_station"](${a});node["shop"="bicycle"](${a});way["shop"="bicycle"](${a})`,
   );
 
   const result = await overpassQuery(query);
@@ -110,11 +103,11 @@ async function queryRepair(
 
 async function queryBikeSharing(
   lat: number,
-  lng: number
+  lng: number,
 ): Promise<BikeSharingInfo> {
   const a = around(lat, lng);
   const query = buildAroundQuery(
-    `node["amenity"="bicycle_rental"](${a});way["amenity"="bicycle_rental"](${a})`
+    `node["amenity"="bicycle_rental"](${a});way["amenity"="bicycle_rental"](${a})`,
   );
 
   const result = await overpassQuery(query);
@@ -122,32 +115,37 @@ async function queryBikeSharing(
 
   const operators: Record<string, number> = {};
   for (const f of features) {
-    const op = String(f.properties.operator || f.properties.network || "Unknown");
+    const op = String(
+      f.properties.operator || f.properties.network || "Unknown",
+    );
     operators[op] = (operators[op] || 0) + 1;
   }
 
   return { count: features.length, operators };
 }
 
-async function queryBarriers(
-  lat: number,
-  lng: number
-): Promise<BarrierInfo> {
+async function queryBarriers(lat: number, lng: number): Promise<BarrierInfo> {
   // Count busy roads, subtract those with bike infra
   const a = around(lat, lng);
   const busyQuery = buildAroundQuery(
-    `way["highway"~"primary|secondary|trunk"](${a})`
+    `way["highway"~"primary|secondary|trunk"](${a})`,
   );
   const bikeOnBusyQuery = buildAroundQuery(
     [
       `way["highway"~"primary|secondary|trunk"]["cycleway"~"lane|track|shared_lane"](${a})`,
       `way["highway"~"primary|secondary|trunk"]["bicycle"="designated"](${a})`,
-    ].join(";")
+    ].join(";"),
   );
 
   const [busyResult, bikeOnBusyResult] = await Promise.all([
-    overpassQuery(busyQuery).catch(() => ({ type: "FeatureCollection" as const, features: [] as GeoJSONFeature[] })),
-    overpassQuery(bikeOnBusyQuery).catch(() => ({ type: "FeatureCollection" as const, features: [] as GeoJSONFeature[] })),
+    overpassQuery(busyQuery).catch(() => ({
+      type: "FeatureCollection" as const,
+      features: [] as GeoJSONFeature[],
+    })),
+    overpassQuery(bikeOnBusyQuery).catch(() => ({
+      type: "FeatureCollection" as const,
+      features: [] as GeoJSONFeature[],
+    })),
   ]);
 
   const busyCount = (busyResult.features || []).length;
@@ -158,13 +156,10 @@ async function queryBarriers(
   };
 }
 
-async function querySignals(
-  lat: number,
-  lng: number
-): Promise<SignalInfo> {
+async function querySignals(lat: number, lng: number): Promise<SignalInfo> {
   const a = around(lat, lng);
   const query = buildAroundQuery(
-    `node["highway"="traffic_signals"]["traffic_signals:bicycle"="yes"](${a});node["highway"="traffic_signals"]["bicycle"="designated"](${a})`
+    `node["highway"="traffic_signals"]["traffic_signals:bicycle"="yes"](${a});node["highway"="traffic_signals"]["bicycle"="designated"](${a})`,
   );
 
   const result = await overpassQuery(query);

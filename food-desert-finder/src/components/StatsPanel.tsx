@@ -17,7 +17,9 @@ export default function StatsPanel({ cityName, stats }: StatsPanelProps) {
         <div className="stat-card">
           <span className="stat-icon">&#x1F3EA;</span>
           <div className="stat-content">
-            <span className="stat-value">{stats.storeCount.toLocaleString()}</span>
+            <span className="stat-value">
+              {stats.storeCount.toLocaleString()}
+            </span>
             <span className="stat-label">Grocery stores</span>
           </div>
         </div>
@@ -33,7 +35,9 @@ export default function StatsPanel({ cityName, stats }: StatsPanelProps) {
         <div className="stat-card">
           <span className="stat-icon">&#x1F4CF;</span>
           <div className="stat-content">
-            <span className="stat-value">{stats.avgDistance.toLocaleString()}m</span>
+            <span className="stat-value">
+              {stats.avgDistance.toLocaleString()}m
+            </span>
             <span className="stat-label">Avg. to nearest store</span>
           </div>
         </div>
@@ -41,7 +45,9 @@ export default function StatsPanel({ cityName, stats }: StatsPanelProps) {
         <div className="stat-card">
           <span className="stat-icon">&#x1F4CA;</span>
           <div className="stat-content">
-            <span className="stat-value">{stats.totalCells.toLocaleString()}</span>
+            <span className="stat-value">
+              {stats.totalCells.toLocaleString()}
+            </span>
             <span className="stat-label">Grid cells analyzed</span>
           </div>
         </div>
@@ -109,10 +115,13 @@ export default function StatsPanel({ cityName, stats }: StatsPanelProps) {
       </div>
 
       <div className="stats-footer">
+        <span>Food desert = {">"}1 mile to nearest grocery store (USDA)</span>
         <span>
-          Food desert = {">"}1 mile to nearest grocery store (USDA)
+          Powered by{" "}
+          <a href="https://plaza.fyi" target="_blank" rel="noopener">
+            Plaza
+          </a>
         </span>
-        <span>Powered by <a href="https://plaza.fyi" target="_blank" rel="noopener">Plaza</a></span>
       </div>
     </div>
   );

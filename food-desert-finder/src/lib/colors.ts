@@ -27,7 +27,8 @@ export function getAccessColor(distanceM: number): RGB {
   if (distanceM <= 400) return EXCELLENT;
   if (distanceM <= 800) return lerp(EXCELLENT, GOOD, (distanceM - 400) / 400);
   if (distanceM <= 1200) return lerp(GOOD, MODERATE, (distanceM - 800) / 400);
-  if (distanceM <= 1609) return lerp(MODERATE, DESERT, (distanceM - 1200) / 409);
+  if (distanceM <= 1609)
+    return lerp(MODERATE, DESERT, (distanceM - 1200) / 409);
   if (distanceM <= 3218) return lerp(DESERT, SEVERE, (distanceM - 1609) / 1609);
   return SEVERE;
 }
@@ -46,6 +47,10 @@ export const LEGEND_STOPS = [
   { label: "< 400m", color: "rgb(34, 197, 94)", description: "Excellent" },
   { label: "400-800m", color: "rgb(132, 204, 22)", description: "Good" },
   { label: "800-1200m", color: "rgb(234, 179, 8)", description: "Moderate" },
-  { label: "1200-1609m", color: "rgb(239, 68, 68)", description: "Food desert" },
+  {
+    label: "1200-1609m",
+    color: "rgb(239, 68, 68)",
+    description: "Food desert",
+  },
   { label: "> 1 mile", color: "rgb(153, 27, 27)", description: "Severe" },
 ];

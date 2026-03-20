@@ -68,7 +68,9 @@ def overpass(query: str) -> dict:
     return resp.json()
 
 
-def isochrone(lat: float, lng: float, contours_minutes: int = 5, profile: str = "car") -> dict:
+def isochrone(
+    lat: float, lng: float, contours_minutes: int = 5, profile: str = "car"
+) -> dict:
     """Get a driving isochrone. Returns a GeoJSON FeatureCollection."""
     resp = httpx.get(
         f"{BASE_URL}/isochrone",

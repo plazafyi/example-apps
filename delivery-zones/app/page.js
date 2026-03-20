@@ -1,5 +1,5 @@
-import DeliveryMap from '../components/DeliveryMap'
+import DeliveryMap from "../components/DeliveryMap";
 
 export default function Home() {
-  return <DeliveryMap />
+  return <DeliveryMap />;
 }

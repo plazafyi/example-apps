@@ -6,7 +6,12 @@ const DESERT_THRESHOLD_M = 1609; // 1 mile (USDA standard)
 /**
  * Haversine distance between two lat/lng points in meters.
  */
-function haversineM(lat1: number, lng1: number, lat2: number, lng2: number): number {
+function haversineM(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): number {
   const R = 6371000;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;
@@ -34,7 +39,7 @@ export function generateGrid(
   centerLat: number,
   centerLng: number,
   stores: StoreLocation[],
-  radiusM: number = 8000
+  radiusM: number = 8000,
 ): GridCell[] {
   // Convert radius to approximate degrees
   const latRange = radiusM / 111000;
@@ -80,14 +85,21 @@ export function generateGrid(
 /**
  * Compute summary statistics for the analysis.
  */
-export function computeStats(stores: StoreLocation[], grid: GridCell[]): AnalysisStats {
+export function computeStats(
+  stores: StoreLocation[],
+  grid: GridCell[],
+): AnalysisStats {
   const totalCells = grid.length;
   const desertCells = grid.filter(
-    (c) => c.classification === "desert" || c.classification === "severe"
+    (c) => c.classification === "desert" || c.classification === "severe",
   ).length;
-  const excellentCells = grid.filter((c) => c.classification === "excellent").length;
+  const excellentCells = grid.filter(
+    (c) => c.classification === "excellent",
+  ).length;
   const goodCells = grid.filter((c) => c.classification === "good").length;
-  const moderateCells = grid.filter((c) => c.classification === "moderate").length;
+  const moderateCells = grid.filter(
+    (c) => c.classification === "moderate",
+  ).length;
   const severeCells = grid.filter((c) => c.classification === "severe").length;
 
   const avgDistance =
@@ -99,12 +111,17 @@ export function computeStats(stores: StoreLocation[], grid: GridCell[]): Analysi
     storeCount: stores.length,
     totalCells,
     desertCells,
-    desertPercent: totalCells > 0 ? Math.round((desertCells / totalCells) * 100) : 0,
+    desertPercent:
+      totalCells > 0 ? Math.round((desertCells / totalCells) * 100) : 0,
     avgDistance: Math.round(avgDistance),
-    excellentPercent: totalCells > 0 ? Math.round((excellentCells / totalCells) * 100) : 0,
-    goodPercent: totalCells > 0 ? Math.round((goodCells / totalCells) * 100) : 0,
-    moderatePercent: totalCells > 0 ? Math.round((moderateCells / totalCells) * 100) : 0,
-    severePercent: totalCells > 0 ? Math.round((severeCells / totalCells) * 100) : 0,
+    excellentPercent:
+      totalCells > 0 ? Math.round((excellentCells / totalCells) * 100) : 0,
+    goodPercent:
+      totalCells > 0 ? Math.round((goodCells / totalCells) * 100) : 0,
+    moderatePercent:
+      totalCells > 0 ? Math.round((moderateCells / totalCells) * 100) : 0,
+    severePercent:
+      totalCells > 0 ? Math.round((severeCells / totalCells) * 100) : 0,
   };
 }
 

@@ -5,9 +5,12 @@ import type { ScoredAudit } from "./types.js";
 function printBar(value: number, max: number, width: number = 20): string {
   const effectiveMax = Math.abs(max);
   const effectiveValue = Math.abs(value);
-  const filled = effectiveMax > 0 ? Math.round((effectiveValue / effectiveMax) * width) : 0;
+  const filled =
+    effectiveMax > 0 ? Math.round((effectiveValue / effectiveMax) * width) : 0;
   if (value < 0) {
-    return "\u2591".repeat(width - filled) + "\u2588".repeat(filled) + " (penalty)";
+    return (
+      "\u2591".repeat(width - filled) + "\u2588".repeat(filled) + " (penalty)"
+    );
   }
   return "\u2588".repeat(filled) + "\u2591".repeat(width - filled);
 }
@@ -28,9 +31,7 @@ function formatSingleReport(scored: ScoredAudit): string {
     const label = cat.name.padEnd(20);
     const bar = printBar(cat.score, cat.maxPoints);
     const pts =
-      cat.score >= 0
-        ? `${cat.score}/${cat.maxPoints}`
-        : `${cat.score}`;
+      cat.score >= 0 ? `${cat.score}/${cat.maxPoints}` : `${cat.score}`;
     lines.push(`  ${label} ${bar}  ${pts.padStart(6)}`);
     lines.push(`  ${"".padEnd(20)} ${cat.detail}`);
     lines.push("");
@@ -56,11 +57,13 @@ function formatComparison(a: ScoredAudit, b: ScoredAudit): string {
   lines.push("");
 
   // Header
-  const nameA = a.audit.name.length > 22 ? a.audit.name.substring(0, 22) : a.audit.name;
-  const nameB = b.audit.name.length > 22 ? b.audit.name.substring(0, 22) : b.audit.name;
+  const nameA =
+    a.audit.name.length > 22 ? a.audit.name.substring(0, 22) : a.audit.name;
+  const nameB =
+    b.audit.name.length > 22 ? b.audit.name.substring(0, 22) : b.audit.name;
 
   lines.push(
-    `  ${"Category".padEnd(20)} ${nameA.padEnd(24)} ${nameB.padEnd(24)} Winner`
+    `  ${"Category".padEnd(20)} ${nameA.padEnd(24)} ${nameB.padEnd(24)} Winner`,
   );
   lines.push("  " + "-".repeat(68));
 
@@ -72,8 +75,10 @@ function formatComparison(a: ScoredAudit, b: ScoredAudit): string {
     const catB = catMapB.get(catA.name);
     if (!catB) continue;
 
-    const scoreA = catA.score >= 0 ? `${catA.score}/${catA.maxPoints}` : `${catA.score}`;
-    const scoreB = catB.score >= 0 ? `${catB.score}/${catB.maxPoints}` : `${catB.score}`;
+    const scoreA =
+      catA.score >= 0 ? `${catA.score}/${catA.maxPoints}` : `${catA.score}`;
+    const scoreB =
+      catB.score >= 0 ? `${catB.score}/${catB.maxPoints}` : `${catB.score}`;
 
     let winner = "Tie";
     if (catA.name === "Busy Road Penalty") {
@@ -86,7 +91,7 @@ function formatComparison(a: ScoredAudit, b: ScoredAudit): string {
     }
 
     lines.push(
-      `  ${catA.name.padEnd(20)} ${scoreA.padEnd(24)} ${scoreB.padEnd(24)} ${winner}`
+      `  ${catA.name.padEnd(20)} ${scoreA.padEnd(24)} ${scoreB.padEnd(24)} ${winner}`,
     );
   }
 
@@ -99,7 +104,7 @@ function formatComparison(a: ScoredAudit, b: ScoredAudit): string {
   else if (b.totalScore > a.totalScore) overallWinner = nameB;
 
   lines.push(
-    `  ${"TOTAL".padEnd(20)} ${totalA.padEnd(24)} ${totalB.padEnd(24)} ${overallWinner}`
+    `  ${"TOTAL".padEnd(20)} ${totalA.padEnd(24)} ${totalB.padEnd(24)} ${overallWinner}`,
   );
   lines.push("");
   lines.push(`  ${nameA}: ${a.rating}`);
@@ -116,7 +121,7 @@ async function main(): Promise<void> {
     console.error("Usage:");
     console.error('  npx tsx src/index.ts "Williamsburg, Brooklyn"');
     console.error(
-      '  npx tsx src/index.ts "Williamsburg, Brooklyn" "Midtown Manhattan"'
+      '  npx tsx src/index.ts "Williamsburg, Brooklyn" "Midtown Manhattan"',
     );
     process.exit(1);
   }

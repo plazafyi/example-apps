@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	defaultRangeKm  = 250.0
+	defaultRangeKm   = 250.0
 	sampleIntervalKm = 30.0
 )
 

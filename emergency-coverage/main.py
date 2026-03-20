@@ -43,7 +43,7 @@ def main() -> None:
     contour_minutes = int(sys.argv[2]) if len(sys.argv) > 2 else 5
 
     print(f"{'=' * 60}")
-    print(f"  EMERGENCY COVERAGE ANALYZER")
+    print("  EMERGENCY COVERAGE ANALYZER")
     print(f"{'=' * 60}")
     print(f"  City: {city_name}")
     print(f"  Response time standard: {contour_minutes} min (NFPA 1710)")
@@ -72,12 +72,14 @@ def main() -> None:
         if coords is None:
             continue
         tags = f.get("properties", {})
-        stations.append({
-            "name": tags.get("name", "Fire Station"),
-            "operator": tags.get("operator", ""),
-            "lat": coords[0],
-            "lng": coords[1],
-        })
+        stations.append(
+            {
+                "name": tags.get("name", "Fire Station"),
+                "operator": tags.get("operator", ""),
+                "lat": coords[0],
+                "lng": coords[1],
+            }
+        )
 
     print(f"  Found {len(stations)} fire station(s)")
 
@@ -143,7 +145,7 @@ def main() -> None:
 
     # 6. Report
     print(f"\n{'=' * 60}")
-    print(f"  COVERAGE REPORT")
+    print("  COVERAGE REPORT")
     print(f"{'=' * 60}")
     print(f"  City:           {city_name}")
     print(f"  Fire stations:  {len(stations)}")
@@ -155,7 +157,9 @@ def main() -> None:
     if pct >= 90:
         print("  This city meets NFPA 1710 standards for fire response coverage.")
     elif pct >= 75:
-        print("  Good coverage overall, but some areas exceed the response time target.")
+        print(
+            "  Good coverage overall, but some areas exceed the response time target."
+        )
     elif pct >= 60:
         print("  Moderate coverage. Several neighborhoods lack timely fire response.")
     elif pct >= 40:

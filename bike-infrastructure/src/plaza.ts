@@ -48,7 +48,7 @@ export async function geocode(query: string): Promise<GeocodeResult> {
 }
 
 export async function overpassQuery(
-  query: string
+  query: string,
 ): Promise<GeoJSONFeatureCollection> {
   const res = await fetch(`${PLAZA_BASE}/overpass`, {
     method: "POST",

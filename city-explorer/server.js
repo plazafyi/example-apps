@@ -67,13 +67,10 @@ app.get("/api/city", async (req, res) => {
   try {
     // 1. Geocode the city
     const geoResult = await plazaGet(
-      `/geocode?q=${encodeURIComponent(cityName)}&limit=1&layer=admin`
+      `/geocode?q=${encodeURIComponent(cityName)}&limit=1&layer=admin`,
     );
 
-    if (
-      !geoResult.features ||
-      geoResult.features.length === 0
-    ) {
+    if (!geoResult.features || geoResult.features.length === 0) {
       return res.status(404).json({ error: `City not found: ${cityName}` });
     }
 
@@ -85,9 +82,7 @@ app.get("/api/city", async (req, res) => {
     // 2. Count amenities via Overpass
     const amenityPromises = AMENITY_CATEGORIES.map(async (cat) => {
       const tags = cat.tag.split("|");
-      const tagFilter = tags
-        .map((t) => `["amenity"="${t}"]`)
-        .join("");
+      const tagFilter = tags.map((t) => `["amenity"="${t}"]`).join("");
       // For parks, use leisure instead of amenity
       let query;
       if (cat.tag === "park") {

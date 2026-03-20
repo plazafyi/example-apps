@@ -124,7 +124,7 @@ async def compare_commutes(req: CompareRequest) -> CompareResponse:
         cycle_matrix = await plaza_client.distance_matrix(
             client, origins, destinations, profile="bicycle"
         )
-    except Exception as exc:
+    except Exception:
         # Cycling might not be available — use zeros
         cycle_matrix = {
             "durations": [[0.0] for _ in hoods],
@@ -134,8 +134,11 @@ async def compare_commutes(req: CompareRequest) -> CompareResponse:
     # 5. Isochrone from workplace
     try:
         iso = await plaza_client.isochrone(
-            client, workplace["lat"], workplace["lng"],
-            contours_minutes=30, profile="car"
+            client,
+            workplace["lat"],
+            workplace["lng"],
+            contours_minutes=30,
+            profile="car",
         )
     except Exception as exc:
         raise HTTPException(502, f"Isochrone failed: {exc}")
@@ -149,22 +152,28 @@ async def compare_commutes(req: CompareRequest) -> CompareResponse:
         cycle_dist = cycle_matrix.get("distances", [[0.0]])[i][0]
         within = _point_in_polygon(hood["lat"], hood["lng"], iso)
 
-        results.append(NeighborhoodResult(
-            name=hood["input_name"],
-            lat=hood["lat"],
-            lng=hood["lng"],
-            drive_duration_s=drive_dur or 0.0,
-            drive_distance_m=drive_dist or 0.0,
-            cycle_duration_s=cycle_dur or 0.0,
-            cycle_distance_m=cycle_dist or 0.0,
-            within_isochrone=within,
-        ))
+        results.append(
+            NeighborhoodResult(
+                name=hood["input_name"],
+                lat=hood["lat"],
+                lng=hood["lng"],
+                drive_duration_s=drive_dur or 0.0,
+                drive_distance_m=drive_dist or 0.0,
+                cycle_duration_s=cycle_dur or 0.0,
+                cycle_distance_m=cycle_dist or 0.0,
+                within_isochrone=within,
+            )
+        )
 
     # Sort by drive duration
     results.sort(key=lambda n: n.drive_duration_s)
 
     return CompareResponse(
-        workplace={"name": req.work_address, "lat": workplace["lat"], "lng": workplace["lng"]},
+        workplace={
+            "name": req.work_address,
+            "lat": workplace["lat"],
+            "lng": workplace["lng"],
+        },
         neighborhoods=results,
         isochrone=iso,
     )

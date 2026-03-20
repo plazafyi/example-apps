@@ -5,7 +5,12 @@ import StatsPanel from "./components/StatsPanel";
 import Legend from "./components/Legend";
 import { geocodeCity, findGroceryStores } from "./lib/plaza";
 import { generateGrid, computeStats } from "./lib/analysis";
-import type { AnalysisResult, LoadingStage, GridCell, StoreLocation } from "./types";
+import type {
+  AnalysisResult,
+  LoadingStage,
+  GridCell,
+  StoreLocation,
+} from "./types";
 import "./App.css";
 
 export default function App() {
@@ -51,7 +56,12 @@ export default function App() {
             <span className="brand-icon">&#x1F30D;</span>
             Food Desert Finder
           </h1>
-          <span className="brand-tag">Powered by <a href="https://plaza.fyi" target="_blank" rel="noopener">Plaza</a></span>
+          <span className="brand-tag">
+            Powered by{" "}
+            <a href="https://plaza.fyi" target="_blank" rel="noopener">
+              Plaza
+            </a>
+          </span>
         </div>
         <SearchBar onSearch={handleSearch} stage={stage} />
       </header>
@@ -68,7 +78,9 @@ export default function App() {
         {error && (
           <div className="error-banner">
             <span>&#x26A0;&#xFE0F; {error}</span>
-            <button onClick={() => setError(null)} className="error-dismiss">&times;</button>
+            <button onClick={() => setError(null)} className="error-dismiss">
+              &times;
+            </button>
           </div>
         )}
 
@@ -81,7 +93,8 @@ export default function App() {
                 OpenStreetMap data from Plaza's full-planet Overpass QL API.
               </p>
               <p className="hero-subtext">
-                Red columns indicate food deserts. Click any column for a 15-minute walking isochrone.
+                Red columns indicate food deserts. Click any column for a
+                15-minute walking isochrone.
               </p>
             </div>
           </div>

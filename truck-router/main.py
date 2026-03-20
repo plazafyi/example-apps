@@ -3,7 +3,12 @@
 import sys
 
 import plaza
-from scanner import bbox_from_route, scan_low_bridges, scan_weight_limits, scan_truck_stops
+from scanner import (
+    bbox_from_route,
+    scan_low_bridges,
+    scan_weight_limits,
+    scan_truck_stops,
+)
 
 
 def print_divider(title: str) -> None:
@@ -43,8 +48,10 @@ def main() -> None:
     # 2. Get route
     print("\nCalculating route...")
     route_result = plaza.route(
-        origin_coords[1], origin_coords[0],
-        dest_coords[1], dest_coords[0],
+        origin_coords[1],
+        origin_coords[0],
+        dest_coords[1],
+        dest_coords[0],
     )
 
     # Extract route feature
@@ -125,7 +132,9 @@ def main() -> None:
         print("  No height restrictions in corridor.")
 
     if weights:
-        print(f"  {len(weights)} weight-restricted road(s) — check limits before transit.")
+        print(
+            f"  {len(weights)} weight-restricted road(s) — check limits before transit."
+        )
     else:
         print("  No weight restrictions in corridor.")
 

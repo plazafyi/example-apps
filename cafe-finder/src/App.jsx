@@ -1,48 +1,52 @@
-import { useState, useCallback } from 'react'
-import CafeMap from './components/CafeMap.jsx'
-import CafeList from './components/CafeList.jsx'
-import { geocode, findCafes, getWalkTimes } from './lib/plaza.js'
+import { useState, useCallback } from "react";
+import CafeMap from "./components/CafeMap.jsx";
+import CafeList from "./components/CafeList.jsx";
+import { geocode, findCafes, getWalkTimes } from "./lib/plaza.js";
 
 export default function App() {
-  const [address, setAddress] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [center, setCenter] = useState(null)
-  const [cafes, setCafes] = useState([])
-  const [selectedId, setSelectedId] = useState(null)
+  const [address, setAddress] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [center, setCenter] = useState(null);
+  const [cafes, setCafes] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
 
   const handleSearch = async (e) => {
-    e.preventDefault()
-    if (!address.trim()) return
+    e.preventDefault();
+    if (!address.trim()) return;
 
-    setLoading(true)
-    setError(null)
-    setCafes([])
-    setSelectedId(null)
+    setLoading(true);
+    setError(null);
+    setCafes([]);
+    setSelectedId(null);
 
     try {
-      const location = await geocode(address)
-      setCenter(location)
+      const location = await geocode(address);
+      setCenter(location);
 
-      const nearbyCafes = await findCafes(location.lat, location.lng)
+      const nearbyCafes = await findCafes(location.lat, location.lng);
       if (nearbyCafes.length === 0) {
-        setError('No cafes with outdoor seating found within 800m.')
-        setLoading(false)
-        return
+        setError("No cafes with outdoor seating found within 800m.");
+        setLoading(false);
+        return;
       }
 
-      const cafesWithTimes = await getWalkTimes(location.lat, location.lng, nearbyCafes)
-      setCafes(cafesWithTimes)
+      const cafesWithTimes = await getWalkTimes(
+        location.lat,
+        location.lng,
+        nearbyCafes,
+      );
+      setCafes(cafesWithTimes);
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleSelect = useCallback((id) => {
-    setSelectedId(id)
-  }, [])
+    setSelectedId(id);
+  }, []);
 
   return (
     <div className="app">
@@ -66,7 +70,7 @@ export default function App() {
             disabled={loading}
           />
           <button type="submit" disabled={loading || !address.trim()}>
-            {loading ? 'Searching...' : 'Search'}
+            {loading ? "Searching..." : "Search"}
           </button>
         </form>
         {error && <div className="error">{error}</div>}
@@ -77,5 +81,5 @@ export default function App() {
         />
       </div>
     </div>
-  )
+  );
 }

@@ -119,12 +119,14 @@ out body;
             or tags.get("natural")
             or "poi"
         )
-        pois.append({
-            "name": name,
-            "type": poi_type,
-            "lat": coords[1],
-            "lng": coords[0],
-        })
+        pois.append(
+            {
+                "name": name,
+                "type": poi_type,
+                "lat": coords[1],
+                "lng": coords[0],
+            }
+        )
     return pois
 
 

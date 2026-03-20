@@ -130,12 +130,12 @@ func GetRouteCoordinates(feature *Feature) ([][]float64, error) {
 
 // Charger represents an EV charging station from OSM.
 type Charger struct {
-	Name      string
-	Lat       float64
-	Lng       float64
-	Operator  string
-	Sockets   string
-	Power     string
+	Name           string
+	Lat            float64
+	Lng            float64
+	Operator       string
+	Sockets        string
+	Power          string
 	DistAlongRoute float64 // km from start of route
 }
 

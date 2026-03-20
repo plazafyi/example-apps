@@ -8,10 +8,15 @@ import type { PickingInfo } from "@deck.gl/core";
 import { getAccessColor, getElevation } from "../lib/colors";
 import { GRID_STEP } from "../lib/analysis";
 import { fetchIsochrone } from "../lib/plaza";
-import type { GridCell, StoreLocation, GeoJSONFeatureCollection } from "../types";
+import type {
+  GridCell,
+  StoreLocation,
+  GeoJSONFeatureCollection,
+} from "../types";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-const MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const MAP_STYLE =
+  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
 interface DeckMapProps {
   center: [number, number] | null;
@@ -32,17 +37,24 @@ function formatDistance(m: number): string {
 
 function classLabel(c: GridCell["classification"]): string {
   switch (c) {
-    case "excellent": return "Excellent access";
-    case "good": return "Good access";
-    case "moderate": return "Moderate access";
-    case "desert": return "Food desert";
-    case "severe": return "Severe food desert";
+    case "excellent":
+      return "Excellent access";
+    case "good":
+      return "Good access";
+    case "moderate":
+      return "Moderate access";
+    case "desert":
+      return "Food desert";
+    case "severe":
+      return "Severe food desert";
   }
 }
 
 export default function DeckMap({ center, grid, stores }: DeckMapProps) {
   const mapRef = useRef<MapRef>(null);
-  const [isochrone, setIsochrone] = useState<GeoJSONFeatureCollection | null>(null);
+  const [isochrone, setIsochrone] = useState<GeoJSONFeatureCollection | null>(
+    null,
+  );
   const [isoLoading, setIsoLoading] = useState(false);
   const [hoverInfo, setHoverInfo] = useState<{
     x: number;
@@ -116,7 +128,13 @@ export default function DeckMap({ center, grid, stores }: DeckMapProps) {
       extruded: true,
       elevationScale: 1,
       getPosition: (d) => [d.lng, d.lat],
-      getFillColor: (d) => [...getAccessColor(d.distanceToStore), 200] as [number, number, number, number],
+      getFillColor: (d) =>
+        [...getAccessColor(d.distanceToStore), 200] as [
+          number,
+          number,
+          number,
+          number,
+        ],
       getElevation: (d) => getElevation(d.distanceToStore),
       pickable: true,
       onClick: handleGridClick,
@@ -191,7 +209,10 @@ export default function DeckMap({ center, grid, stores }: DeckMapProps) {
             top: hoverInfo.y - 12,
           }}
         >
-          <div className="tooltip-classification" data-class={hoverInfo.cell.classification}>
+          <div
+            className="tooltip-classification"
+            data-class={hoverInfo.cell.classification}
+          >
             {classLabel(hoverInfo.cell.classification)}
           </div>
           <div className="tooltip-distance">

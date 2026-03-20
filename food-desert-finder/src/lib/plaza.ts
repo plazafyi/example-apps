@@ -1,4 +1,8 @@
-import type { GeoJSONFeatureCollection, CityResult, StoreLocation } from "../types";
+import type {
+  GeoJSONFeatureCollection,
+  CityResult,
+  StoreLocation,
+} from "../types";
 
 const BASE_URL = "https://api.plaza.fyi/v1";
 
@@ -29,7 +33,7 @@ async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
  */
 export async function geocodeCity(query: string): Promise<CityResult> {
   const data = await fetchJSON<GeoJSONFeatureCollection>(
-    `${BASE_URL}/geocode?q=${encodeURIComponent(query)}&limit=1&layer=admin`
+    `${BASE_URL}/geocode?q=${encodeURIComponent(query)}&limit=1&layer=admin`,
   );
 
   if (!data.features || data.features.length === 0) {
@@ -39,7 +43,8 @@ export async function geocodeCity(query: string): Promise<CityResult> {
   const feature = data.features[0];
   const coords = feature.geometry.coordinates as number[];
   const props = feature.properties;
-  const name = (props.name as string) || (props.display_name as string) || query;
+  const name =
+    (props.name as string) || (props.display_name as string) || query;
 
   // Extract bbox if available
   const bbox = props.bbox as [number, number, number, number] | undefined;
@@ -54,7 +59,7 @@ export async function geocodeCity(query: string): Promise<CityResult> {
 export async function findGroceryStores(
   lat: number,
   lng: number,
-  radiusM: number = 8000
+  radiusM: number = 8000,
 ): Promise<StoreLocation[]> {
   const query = `
 [out:json];
@@ -68,10 +73,13 @@ export async function findGroceryStores(
 out center;
   `.trim();
 
-  const data = await fetchJSON<GeoJSONFeatureCollection>(`${BASE_URL}/overpass`, {
-    method: "POST",
-    body: JSON.stringify({ query }),
-  });
+  const data = await fetchJSON<GeoJSONFeatureCollection>(
+    `${BASE_URL}/overpass`,
+    {
+      method: "POST",
+      body: JSON.stringify({ query }),
+    },
+  );
 
   if (!data.features) return [];
 
@@ -92,9 +100,9 @@ out center;
  */
 export async function fetchIsochrone(
   lat: number,
-  lng: number
+  lng: number,
 ): Promise<GeoJSONFeatureCollection> {
   return fetchJSON<GeoJSONFeatureCollection>(
-    `${BASE_URL}/isochrone?lat=${lat}&lng=${lng}&contours_minutes=15&profile=foot`
+    `${BASE_URL}/isochrone?lat=${lat}&lng=${lng}&contours_minutes=15&profile=foot`,
   );
 }

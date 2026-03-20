@@ -48,7 +48,7 @@ export async function geocode(query: string): Promise<GeocodeResult> {
 }
 
 export async function overpassQuery(
-  query: string
+  query: string,
 ): Promise<GeoJSONFeatureCollection> {
   const res = await fetch(`${PLAZA_BASE}/overpass`, {
     method: "POST",
@@ -68,7 +68,7 @@ export async function getIsochrone(
   lat: number,
   lng: number,
   minutes: string,
-  profile: string
+  profile: string,
 ): Promise<GeoJSONFeatureCollection> {
   const url = `${PLAZA_BASE}/isochrone?lat=${lat}&lng=${lng}&contours_minutes=${minutes}&profile=${profile}`;
   const res = await fetch(url, { headers: getHeaders() });

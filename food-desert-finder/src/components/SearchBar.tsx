@@ -16,11 +16,19 @@ const STAGE_MESSAGES: Record<LoadingStage, string> = {
   error: "Something went wrong",
 };
 
-const EXAMPLE_CITIES = ["Detroit", "Tokyo", "Lagos", "London", "Mexico City", "Mumbai"];
+const EXAMPLE_CITIES = [
+  "Detroit",
+  "Tokyo",
+  "Lagos",
+  "London",
+  "Mexico City",
+  "Mumbai",
+];
 
 export default function SearchBar({ onSearch, stage }: SearchBarProps) {
   const [query, setQuery] = useState("");
-  const isLoading = stage !== "idle" && stage !== "complete" && stage !== "error";
+  const isLoading =
+    stage !== "idle" && stage !== "complete" && stage !== "error";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +41,13 @@ export default function SearchBar({ onSearch, stage }: SearchBarProps) {
     <div className="search-container">
       <form onSubmit={handleSubmit} className="search-form">
         <div className="search-input-wrapper">
-          <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            className="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.35-4.35" />
           </svg>
@@ -45,12 +59,12 @@ export default function SearchBar({ onSearch, stage }: SearchBarProps) {
             className="search-input"
             disabled={isLoading}
           />
-          <button type="submit" className="search-button" disabled={isLoading || !query.trim()}>
-            {isLoading ? (
-              <span className="spinner" />
-            ) : (
-              "Analyze"
-            )}
+          <button
+            type="submit"
+            className="search-button"
+            disabled={isLoading || !query.trim()}
+          >
+            {isLoading ? <span className="spinner" /> : "Analyze"}
           </button>
         </div>
       </form>
@@ -58,7 +72,9 @@ export default function SearchBar({ onSearch, stage }: SearchBarProps) {
       {isLoading && (
         <div className="loading-status">
           <div className="loading-dots">
-            <span /><span /><span />
+            <span />
+            <span />
+            <span />
           </div>
           <span>{STAGE_MESSAGES[stage]}</span>
         </div>

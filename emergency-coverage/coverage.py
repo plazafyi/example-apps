@@ -3,7 +3,9 @@
 import math
 
 
-def city_bounds(center_lat: float, center_lng: float, radius_km: float = 8.0) -> tuple[float, float, float, float]:
+def city_bounds(
+    center_lat: float, center_lng: float, radius_km: float = 8.0
+) -> tuple[float, float, float, float]:
     """Calculate rough city bounds as (south, west, north, east) from center + radius."""
     lat_offset = radius_km / 111.0
     lng_offset = radius_km / (111.0 * math.cos(math.radians(center_lat)))
@@ -15,7 +17,9 @@ def city_bounds(center_lat: float, center_lng: float, radius_km: float = 8.0) ->
     )
 
 
-def generate_grid(bounds: tuple[float, float, float, float], step: float = 0.003) -> list[tuple[float, float]]:
+def generate_grid(
+    bounds: tuple[float, float, float, float], step: float = 0.003
+) -> list[tuple[float, float]]:
     """Generate a grid of sample points within the bounds.
 
     Args:
@@ -54,13 +58,17 @@ def point_in_polygon(lat: float, lng: float, polygon: list[list[float]]) -> bool
     for i in range(n):
         xi, yi = polygon[i][0], polygon[i][1]  # lng, lat
         xj, yj = polygon[j][0], polygon[j][1]
-        if ((yi > lat) != (yj > lat)) and (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi):
+        if ((yi > lat) != (yj > lat)) and (
+            lng < (xj - xi) * (lat - yi) / (yj - yi) + xi
+        ):
             inside = not inside
         j = i
     return inside
 
 
-def point_in_any_isochrone(lat: float, lng: float, isochrone_polygons: list[list[list[float]]]) -> bool:
+def point_in_any_isochrone(
+    lat: float, lng: float, isochrone_polygons: list[list[list[float]]]
+) -> bool:
     """Check if a point falls inside any of the isochrone polygons."""
     for polygon in isochrone_polygons:
         if point_in_polygon(lat, lng, polygon):

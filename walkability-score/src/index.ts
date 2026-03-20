@@ -31,7 +31,7 @@ function formatReport(report: WalkabilityReport): string {
 
     const { near, medium, far } = cat.counts;
     lines.push(
-      `             5min: ${near}  10min: ${medium}  15min: ${far}  total: ${cat.counts.total}`
+      `             5min: ${near}  10min: ${medium}  15min: ${far}  total: ${cat.counts.total}`,
     );
     lines.push("");
   }

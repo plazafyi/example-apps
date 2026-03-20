@@ -56,7 +56,9 @@ def geocode(query: str) -> dict:
     return features[0]
 
 
-def route(origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float) -> dict:
+def route(
+    origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float
+) -> dict:
     """Get a driving route between two points. Returns a GeoJSON Feature."""
     resp = httpx.post(
         f"{BASE_URL}/route",
